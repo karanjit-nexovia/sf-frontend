@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { avatarHue, initials } from "@/lib/contacts/format";
 import type { Contact } from "@/lib/contacts/types";
@@ -8,14 +9,33 @@ const SIZES = {
   lg: "h-14 w-14 text-lg",
 } as const;
 
-/** Initials bubble, tinted with a hue derived from the contact's email. */
 export default function ContactAvatar({
   contact,
   size = "md",
 }: {
-  contact: Pick<Contact, "first_name" | "last_name" | "email">;
+  contact: Pick<
+    Contact,
+    "first_name" | "last_name" | "email" | "photo"
+  >;
   size?: keyof typeof SIZES;
 }) {
+  if (contact.photo) {
+    return (
+      <span
+        aria-hidden="true"
+        className={`relative inline-flex shrink-0 overflow-hidden rounded-full ${SIZES[size]}`}
+      >
+        <Image
+          src={contact.photo}
+          alt=""
+          fill
+          unoptimized
+          className="aspect-square object-cover"
+        />
+      </span>
+    );
+  }
+
   const style = {
     "--avatar-hue": avatarHue(contact.email),
   } as CSSProperties;
